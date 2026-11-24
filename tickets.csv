@@ -1,0 +1,77 @@
+ticket_id,arrival,priority,handling_min,category
+SD-001,08:04,P3,21,Device setup
+SD-002,08:06,P3,24,Shared mailbox
+SD-003,08:19,P3,14,Shared mailbox
+SD-004,08:40,P3,11,Software request
+SD-005,08:59,P2,9,VPN access
+SD-006,09:01,P3,14,Software request
+SD-007,09:25,P2,18,Sign-in issue
+SD-008,09:26,P1,24,Office connectivity
+SD-009,09:34,P3,27,Device setup
+SD-010,09:45,P3,21,Shared mailbox
+SD-011,09:49,P3,16,Shared mailbox
+SD-012,10:02,P3,7,Software request
+SD-013,10:03,P3,16,Device setup
+SD-014,10:05,P3,24,Shared mailbox
+SD-015,10:07,P3,24,Shared mailbox
+SD-016,10:11,P2,18,Printing disruption
+SD-017,10:12,P3,27,Shared mailbox
+SD-018,10:14,P3,18,Device setup
+SD-019,10:16,P1,27,Business app outage
+SD-020,10:16,P3,24,Software request
+SD-021,10:17,P2,21,Printing disruption
+SD-022,10:17,P3,14,Shared mailbox
+SD-023,10:17,P3,18,Shared mailbox
+SD-024,10:18,P3,14,Device setup
+SD-025,10:18,P3,24,Shared mailbox
+SD-026,10:19,P3,21,Shared mailbox
+SD-027,10:25,P1,11,Business app outage
+SD-028,10:25,P2,18,Sign-in issue
+SD-029,10:26,P2,27,Printing disruption
+SD-030,10:36,P2,21,VPN access
+SD-031,10:38,P1,21,Office connectivity
+SD-032,10:40,P1,21,Business app outage
+SD-033,10:40,P2,24,VPN access
+SD-034,10:48,P2,9,Sign-in issue
+SD-035,11:08,P3,7,Device setup
+SD-036,11:09,P2,14,VPN access
+SD-037,11:22,P3,16,Shared mailbox
+SD-038,11:32,P3,27,Software request
+SD-039,11:39,P2,18,VPN access
+SD-040,11:43,P3,21,Device setup
+SD-041,11:52,P1,21,Office connectivity
+SD-042,11:59,P1,24,Business app outage
+SD-043,11:59,P3,7,Shared mailbox
+SD-044,12:16,P3,11,Device setup
+SD-045,12:28,P3,16,Software request
+SD-046,12:33,P2,9,Sign-in issue
+SD-047,12:37,P1,7,Business app outage
+SD-048,12:40,P2,24,Sign-in issue
+SD-049,12:41,P3,18,Device setup
+SD-050,12:49,P2,18,Sign-in issue
+SD-051,12:59,P2,9,Printing disruption
+SD-052,13:10,P2,21,Sign-in issue
+SD-053,13:20,P3,24,Software request
+SD-054,13:21,P3,27,Software request
+SD-055,13:47,P3,16,Device setup
+SD-056,13:51,P3,11,Software request
+SD-057,13:55,P3,11,Device setup
+SD-058,14:10,P3,16,Device setup
+SD-059,14:12,P3,9,Device setup
+SD-060,14:15,P2,16,Printing disruption
+SD-061,14:18,P3,16,Software request
+SD-062,14:41,P3,18,Software request
+SD-063,14:51,P2,9,VPN access
+SD-064,14:51,P3,7,Device setup
+SD-065,14:58,P3,16,Device setup
+SD-066,15:13,P2,7,Sign-in issue
+SD-067,15:18,P2,21,Sign-in issue
+SD-068,15:22,P3,14,Software request
+SD-069,15:30,P3,11,Shared mailbox
+SD-070,15:38,P2,24,VPN access
+SD-071,15:39,P2,18,Sign-in issue
+SD-072,16:14,P2,18,VPN access
+SD-073,16:28,P3,11,Device setup
+SD-074,16:29,P3,21,Shared mailbox
+SD-075,16:32,P2,16,VPN access
+SD-076,16:37,P3,7,Shared mailbox
