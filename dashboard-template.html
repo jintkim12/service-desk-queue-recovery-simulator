@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service Desk Capacity Lab · Jin Tae Kim</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+:root{color-scheme:dark;--paper:#101820;--surface:#18232d;--line:#344555;--text:#f4f5ee;--muted:#b5c4cd;--mint:#8ef3c5;--orange:#ffc074}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif}
+main,header,footer{padding-inline:max(24px,calc((100% - 1200px)/2))}
+h1,h2,h3,p{margin:0}h1,h2,.figure{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}h2{font-size:28px;line-height:1.1}
+header{background:linear-gradient(110deg,#182738,#12232a 65%,#17383a);border-bottom:1px solid var(--line);padding-block:24px 36px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}a{color:var(--mint);text-underline-offset:4px}
+h1{font-size:clamp(49px,8vw,103px);line-height:.96;letter-spacing:-.025em;margin:28px 0 13px;font-weight:700}
+header p{max-width:580px;color:#d5e1e8}
+main{padding-block:24px 42px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.controls,.cards,.analysis{display:grid;gap:14px}.controls,.cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:15px}
+.controls label{display:grid;gap:5px;font-weight:600;font-size:13px}.controls select{width:100%}
+select,button{border:1px solid #53687b;border-radius:6px;padding:8px 11px;background:#121c25;color:var(--text);font:inherit}button{cursor:pointer}button:hover,select:hover{border-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.scenario-note,.sub,.small,.muted{color:var(--muted);font-size:13px}.scenario-note{margin:-6px 0 16px}
+.cards .panel{min-height:154px}.label{font-size:13px;color:var(--muted);font-weight:600}.figure{font-size:clamp(35px,5vw,57px);line-height:1.14;font-weight:700;margin:4px 0 6px}.mint{color:var(--mint)}.orange{color:var(--orange)}
+.finding{border-left:3px solid var(--mint);padding:10px 14px;background:#203830;margin:0 0 17px;line-height:1.5}
+.analysis{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-bottom:17px}
+.head{display:flex;gap:10px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:12px 0 5px}.swatch{display:inline-block;width:15px;vertical-align:middle;border-bottom:2px solid var(--orange);margin-right:6px}.swatch.alt{border-color:var(--mint);border-bottom-style:dashed}
+canvas{display:block;width:100%;height:240px}.chartnote{margin-top:5px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:600}td{font-size:13px}tbody tr:hover{background:#22323f}
+.priority-grid{display:grid;gap:11px}.priority{display:grid;grid-template-columns:50px 1fr;gap:9px;border-top:1px solid var(--line);padding-top:12px}.priority strong{color:var(--text)}.bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:3fr 2.3fr;gap:12px;align-items:center;font-size:13px}.track{background:#31414d;height:6px;border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--orange)}.fill.alt{background:var(--mint)}
+.filter{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.filter select{max-width:100%}.trace{overflow:auto;max-height:370px}.trace th{background:var(--surface);position:sticky;top:0;white-space:nowrap}.badge{color:var(--mint)}.badge.late{color:var(--orange)}.trace-meta{margin-bottom:4px}.notes{margin-top:17px}.notes summary{cursor:pointer;font-weight:600}.notes p{margin-top:10px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:13px}
+@media(max-width:800px){.analysis{grid-template-columns:1fr}.cards .panel{padding:12px;min-height:118px}.cards .figure{font-size:34px}}
+@media(max-width:510px){header,main,footer{padding-inline:14px}.cards,.controls{gap:6px}.controls label{font-size:11px}.controls select{padding-inline:5px;font-size:12px}.panel{padding:12px}.cards .figure{font-size:28px}.cards .sub{font-size:11px}.topline{font-size:12px}}
+</style>
+<header>
+  <div class="topline"><span>Jin Tae Kim · IT Operations Portfolio</span><a href="https://github.com/jintkim12/service-desk-queue-recovery-simulator">Source and work sample</a></div>
+  <h1>Service Desk<br>Capacity Lab</h1>
+  <p>Replay a synthetic shift. Change staffing, move the same demand into a burst, or stretch handling time. Compare two routing policies and trace every missed response target.</p>
+</header>
+<main>
+  <div class="controls">
+    <label>Analysts on shift<select id="staff"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+    <label>Arrival pattern<select id="arrival"><option value="baseline">Baseline</option><option value="burst">Midday burst</option><option value="late">Closing surge</option></select></label>
+    <label>Handling time<select id="handling"><option value="100">Baseline</option><option value="125">25% longer</option><option value="150">50% longer</option></select></label>
+  </div>
+  <p class="scenario-note" id="scenario-note"></p>
+  <section class="cards" aria-label="Results" id="cards"></section>
+  <p class="finding" id="finding" aria-live="polite"></p>
+  <div class="analysis">
+    <section class="panel" aria-labelledby="queue-title">
+      <h2 id="queue-title">Tickets waiting</h2>
+      <div class="legend"><span><i class="swatch"></i>Arrival order</span><span><i class="swatch alt"></i>Earliest deadline</span></div>
+      <canvas id="chart" role="img" aria-label="Step chart of tickets waiting by time and policy"></canvas>
+      <p class="small chartnote" id="queue-summary"></p>
+    </section>
+    <section class="panel" aria-labelledby="target-title">
+      <div class="head"><h2 id="target-title">Response by priority</h2></div>
+      <div id="priorities" class="priority-grid"></div>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="trace-title">
+    <div class="head">
+      <h2 id="trace-title">Ticket evidence</h2>
+      <div class="filter">
+        <select id="policy" aria-label="Policy"><option value="1">Earliest deadline</option><option value="0">Arrival order</option></select>
+        <select id="priority" aria-label="Priority"><option value="all">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select>
+        <select id="outcome" aria-label="Outcome"><option value="miss">Missed target</option><option value="all">All outcomes</option><option value="met">Met target</option></select>
+        <button type="button" id="export">Export CSV</button>
+      </div>
+    </div>
+    <p class="small trace-meta" id="trace-meta" aria-live="polite"></p>
+    <div class="trace" tabindex="0" aria-label="Scrollable ticket table"><table><thead><tr><th scope="col">Ticket</th><th scope="col">Priority</th><th scope="col">Category</th><th scope="col">Arrived</th><th scope="col">Started</th><th scope="col">Analyst</th><th scope="col">Wait</th><th scope="col">Target</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+  <details class="panel notes"><summary>How the simulation works</summary>
+    <p>The 76 tickets are synthetic. All analysts can handle all ticket types, and a started ticket runs to completion. Targets are 15 minutes for P1, 45 for P2, and 120 for P3. Time advances only during 08:00–17:00 operating hours. The staffing controls set capacity for all simulated days, and the carryover metric counts tickets still waiting for a first response at the first close.</p>
+    <p>The midday scenario compresses 10:00–13:00 arrivals into 10:00–11:00. The closing scenario compresses arrivals from 14:00 onward into the final hour. Handling adjustments round up to whole minutes. Policy outcomes are computed by the Python simulator and bundled into this page so it works from disk. The lab evaluates this workload and its variants. Actual service desks may need shifts, skills, interruptions, and arrival-history calibration.</p>
+  </details>
+</main>
+<footer>Designed by Jin Tae Kim · <a href="https://github.com/jintkim12">View the portfolio</a></footer>
+<script id="data" type="application/json">__SCENARIO_DATA__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const byId = id => document.getElementById(id);
+const priorities = {P1: 15, P2: 45, P3: 120};
+const names = ["Arrival order", "Earliest deadline"];
+const scenarios = {baseline: "Original arrival times", burst: "Midday arrivals compressed into one hour", late: "Afternoon arrivals compressed into the final hour"};
+const scenario = () => data[[byId("staff").value, byId("arrival").value, byId("handling").value].join("-")];
+const signed = n => n > 0 ? "+" + n : String(n);
+const time = n => {
+  const day = Math.floor(n / 540), m = n % 540;
+  return (day ? "D" + (day + 1) + " " : "") + String(8 + Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+};
+const metric = (label, value, sub) => '<div class="panel"><div class="label">' + label +
+  '</div><div class="figure">' + value + '</div><div class="sub">' + sub + '</div></div>';
+
+function renderSummary() {
+  const [a,b] = scenario();
+  const difference = b.met - a.met, p1 = b.priority.P1.met - a.priority.P1.met;
+  const routine = b.priority.P3.p90 - a.priority.P3.p90;
+  byId("scenario-note").textContent = scenarios[byId("arrival").value] + " · " + a.total + " synthetic tickets";
+  byId("cards").innerHTML =
+    metric("On-time starts", a.met + ' → <span class="mint">' + b.met + "</span>", "Of " + a.total + " tickets · " + signed(difference) + " with deadline routing") +
+    metric("Urgent starts on time", a.priority.P1.met + ' → <span class="mint">' + b.priority.P1.met + "</span>", "Of " + b.priority.P1.total + " P1 tickets · " + signed(p1) + " with deadline routing") +
+    metric("Waiting at close", a.carry + ' → <span class="mint">' + b.carry + "</span>", "Tickets still waiting for first response at 17:00");
+  const targetChange = difference === 0 ? "leaves the on-time total unchanged" :
+    (difference > 0 ? "starts " + difference + " more" : "starts " + Math.abs(difference) + " fewer") + " tickets on time";
+  const routineChange = routine === 0 ? "keeps the P3 90th-percentile wait at " + b.priority.P3.p90 + " minutes" :
+    "moves the P3 90th-percentile wait from " + a.priority.P3.p90 + " to " + b.priority.P3.p90 + " minutes";
+  byId("finding").textContent = "Earliest deadline " + targetChange + " and " + routineChange + ".";
+  byId("priorities").innerHTML = Object.entries(priorities).map(([key,target]) => {
+    const bars = [a,b].map((run,i) => {
+      const p = run.priority[key], percent = p.total ? 100 * p.met / p.total : 0;
+      return '<div class="bar"><div class="track" aria-hidden="true"><div class="fill ' + (i ? "alt" : "") +
+        '" style="width:' + percent + '%"></div></div><span aria-label="' + names[i] + ' on time and percentile wait">' +
+        p.met + "/" + p.total + " · p90 " + (p.p90 ?? "—") + "m</span></div>";
+    }).join("");
+    return '<div class="priority"><div><strong>' + key + '</strong><br><span class="small">' +
+      target + 'm</span></div><div class="bars">' + bars + "</div></div>";
+  }).join("");
+  byId("queue-summary").textContent = "Peak waiting: " + a.peak + " in arrival order and " + b.peak + " by earliest deadline. The dotted vertical line marks close.";
+  draw();
+}
+
+function draw() {
+  const runs = scenario(), canvas = byId("chart"), ratio = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(ratio,ratio);
+  const limit = Math.max(...runs.map(r => r.backlog.at(-1)[0])) + 15;
+  const max = Math.max(4,Math.ceil(Math.max(...runs.map(r => r.peak)) / 4) * 4);
+  const x = min => 40 + min / limit * (width - 56), y = n => height - 34 - n / max * (height - 54);
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#b5c4cd";
+  for (let i = 0; i <= 4; i++) {
+    const value = i * max / 4;
+    ctx.strokeStyle = "#344555";
+    ctx.beginPath(); ctx.moveTo(x(0),y(value)); ctx.lineTo(x(limit),y(value)); ctx.stroke();
+    ctx.fillText(String(value),6,y(value)+4);
+  }
+  ctx.textAlign = "center";
+  const step = limit > 1080 ? 540 : (width < 430 ? 270 : 180);
+  for (let t = 0; t < limit - 10; t += step) ctx.fillText(time(t),x(t),height-12);
+  ctx.strokeStyle = "#9aa8b3"; ctx.setLineDash([2,4]);
+  ctx.beginPath(); ctx.moveTo(x(540),y(0)); ctx.lineTo(x(540),y(max)); ctx.stroke();
+  runs.forEach((run,i) => {
+    ctx.strokeStyle = i ? "#8ef3c5" : "#ffc074";
+    ctx.setLineDash(i ? [6,4] : []);
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x(0),y(0));
+    let previous = 0;
+    for (const [minute,n] of run.backlog) {
+      ctx.lineTo(x(minute),y(previous)); ctx.lineTo(x(minute),y(n));
+      previous = n;
+    }
+    ctx.lineTo(x(limit),y(previous)); ctx.stroke();
+  });
+}
+
+function visibleRows() {
+  const rows = scenario()[Number(byId("policy").value)].rows;
+  const priority = byId("priority").value, outcome = byId("outcome").value;
+  return rows.filter(row => (priority === "all" || row[1] === priority) &&
+    (outcome === "all" || row[8] === (outcome === "met")));
+}
+
+function renderTrace() {
+  const visible = visibleRows(), body = byId("rows");
+  body.replaceChildren();
+  for (const [id,priority,category,arrival,analyst,start,,wait,met] of visible) {
+    const row = body.insertRow();
+    const outcome = met ? "Met" : "Missed";
+    for (const value of [id,priority,category,time(arrival),time(start),analyst,wait + "m",outcome]) {
+      row.insertCell().textContent = value;
+    }
+    row.lastElementChild.className = met ? "badge" : "badge late";
+  }
+  byId("trace-meta").textContent = visible.length ? visible.length + " tickets match the filters." : "No tickets match the filters.";
+  byId("export").disabled = !visible.length;
+}
+
+function exportCsv() {
+  const rows = [["ticket","priority","category","arrival_open_min","analyst","start_open_min","end_open_min","wait_open_min","met_target"],...visibleRows()];
+  const quote = value => {
+    const safe = typeof value === "string" && /^[=+@\-\t\r]/.test(value) ? "'" + value : String(value);
+    return '"' + safe.replaceAll('"','""') + '"';
+  };
+  const url = URL.createObjectURL(new Blob([rows.map(r => r.map(quote).join(",")).join("\r\n") + "\r\n"],{type:"text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "service-desk-ticket-evidence.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+for (const id of ["staff","arrival","handling"]) byId(id).addEventListener("change",() => {renderSummary(); renderTrace();});
+for (const id of ["policy","priority","outcome"]) byId(id).addEventListener("change",renderTrace);
+byId("export").addEventListener("click",exportCsv);
+new ResizeObserver(draw).observe(byId("chart"));
+renderSummary();
+renderTrace();
+</script>
+</html>

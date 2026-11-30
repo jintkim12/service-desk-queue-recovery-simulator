@@ -1,5 +1,7 @@
 # Service Desk Queue Recovery Simulator
 
+**[Open the interactive Service Desk Capacity Lab](https://jintkim12.github.io/service-desk-queue-recovery-simulator/).** Compare two dispatch policies across 45 scenarios with 1–5 analysts, three arrival patterns and three handling-time levels. Inspect the queue through the shift, compare response targets by priority, and download filtered ticket evidence as CSV. The standalone [dashboard](index.html) uses the same simulation engine as the command line. Rebuild it with `python -B build_demo.py`.
+
 When a morning surge hits a three-person service desk, which ticket should the next available analyst take? This Python project replays the same synthetic service day twice. One policy takes requests in arrival order. The other takes the waiting request with the earliest first-response deadline.
 
 **[Read the one-page policy comparison (PDF)](Queue-Policy-Comparison.pdf)** or inspect [the dispatch trace](dispatch-trace.csv) behind each number. Download [the HTML report](report.html) to explore the full service day in a browser.
