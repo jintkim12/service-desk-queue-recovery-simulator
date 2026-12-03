@@ -47,7 +47,7 @@ def main():
     data = json.dumps(scenarios, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     template = (BASE / "dashboard-template.html").read_text(encoding="utf-8")
     assert template.count("__SCENARIO_DATA__") == 1
-    (BASE / "index.html").write_text(template.replace("__SCENARIO_DATA__", data), encoding="utf-8")
+    (BASE / "index.html").write_bytes(template.replace("__SCENARIO_DATA__", data).encode("utf-8"))
 
 
 if __name__ == "__main__":

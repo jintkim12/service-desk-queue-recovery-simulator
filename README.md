@@ -1,12 +1,10 @@
-# Service Desk Queue Recovery Simulator
+# Morning dispatch handoff
 
-**[Open the interactive Service Desk Capacity Lab](https://jintkim12.github.io/service-desk-queue-recovery-simulator/).** Compare two dispatch policies across 45 scenarios with 1–5 analysts, three arrival patterns and three handling-time levels. Inspect the queue through the shift, compare response targets by priority, and download filtered ticket evidence as CSV. The standalone [dashboard](index.html) uses the same simulation engine as the command line. Rebuild it with `python -B build_demo.py`.
+At 10:19, shared-mailbox request SD-026 joined the morning queue. With three analysts taking tickets in arrival order it waited 73 minutes. When those analysts worked by response deadline, the same request waited 142 minutes and missed its two-hour target. Office connectivity ticket SD-031 moved the other way, from an 84-minute wait to three.
 
-When a morning surge hits a three-person service desk, which ticket should the next available analyst take? This Python project replays the same synthetic service day twice. One policy takes requests in arrival order. The other takes the waiting request with the earliest first-response deadline.
+[Open the dispatch log](https://jintkim12.github.io/service-desk-queue-recovery-simulator/) · [Read the one-page shift handoff](Queue-Policy-Comparison.pdf) · [Download the ticket trace](dispatch-trace.csv)
 
-**[Read the one-page policy comparison (PDF)](Queue-Policy-Comparison.pdf)** or inspect [the dispatch trace](dispatch-trace.csv) behind each number. Download [the HTML report](report.html) to explore the full service day in a browser.
-
-## Reference run
+## Three analysts on the original shift
 
 The fixture includes 76 requests, 23 of which arrive between 10 and 11 a.m. Both replays use the same three analysts and 1,300 minutes of handling time. No additional capacity is introduced.
 
@@ -18,11 +16,9 @@ The fixture includes 76 requests, 23 of which arrive between 10 and 11 a.m. Both
 | P3 inside 120 minutes | 44/44 | 40/44 |
 | P3 wait, 90th percentile | 71 minutes | 118 minutes |
 
-Both policies finished the last ticket at 16:50. The decision changes who gets service first. A pilot of earliest-deadline dispatch should track the oldest routine request along with urgent response compliance. These figures describe a simulation and do not measure workplace performance.
+Both policies finished the last ticket at 16:50. For this shift I would route by earliest deadline and review P3 tickets approaching two hours. Four routine tickets that previously met target ran late, even though the overall count improved.
 
-## Reproduce
-
-### Does the decision change with staffing?
+## When only two people are available
 
 The same 76 tickets produce a different answer on a short-staffed day. The table counts tickets whose first substantive response met its deadline.
 
@@ -34,12 +30,13 @@ The same 76 tickets produce a different answer on a short-staffed day. The table
 
 With two analysts, deadline ordering still improves urgent response (5/8 versus 1/8), but costs five on-time responses overall. With four, every ticket meets its deadline under that rule. This comparison holds ticket arrivals and service times fixed. It makes the staffing tradeoff visible on this one synthetic day. Run `python -B compare_staffing.py` to reproduce all six comparisons, including routine-ticket P90 wait.
 
-### Run the base scenario
+## Run another shift
 
-Run the following commands from this directory with Python 3.9 or newer. The standard library is sufficient.
+The web version compares 45 combinations of staffing, arrival pattern and handling time. To change the underlying tickets or reproduce the base run, use Python 3.9 or later.
 
 ```sh
 python -B simulate.py
+python -B build_demo.py
 python -B -m unittest -v
 ```
 

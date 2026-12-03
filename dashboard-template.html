@@ -3,37 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Service Desk Capacity Lab · Jin Tae Kim</title>
+<meta name="description" content="A service desk shift handoff comparing who waited under two dispatch rules.">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
-:root{color-scheme:dark;--paper:#101820;--surface:#18232d;--line:#344555;--text:#f4f5ee;--muted:#b5c4cd;--mint:#8ef3c5;--orange:#ffc074}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif}
-main,header,footer{padding-inline:max(24px,calc((100% - 1200px)/2))}
-h1,h2,h3,p{margin:0}h1,h2,.figure{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}h2{font-size:28px;line-height:1.1}
-header{background:linear-gradient(110deg,#182738,#12232a 65%,#17383a);border-bottom:1px solid var(--line);padding-block:24px 36px}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}a{color:var(--mint);text-underline-offset:4px}
-h1{font-size:clamp(49px,8vw,103px);line-height:.96;letter-spacing:-.025em;margin:28px 0 13px;font-weight:700}
-header p{max-width:580px;color:#d5e1e8}
-main{padding-block:24px 42px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
-.controls,.cards,.analysis{display:grid;gap:14px}.controls,.cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:15px}
-.controls label{display:grid;gap:5px;font-weight:600;font-size:13px}.controls select{width:100%}
-select,button{border:1px solid #53687b;border-radius:6px;padding:8px 11px;background:#121c25;color:var(--text);font:inherit}button{cursor:pointer}button:hover,select:hover{border-color:var(--mint)}:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
-.scenario-note,.sub,.small,.muted{color:var(--muted);font-size:13px}.scenario-note{margin:-6px 0 16px}
-.cards .panel{min-height:154px}.label{font-size:13px;color:var(--muted);font-weight:600}.figure{font-size:clamp(35px,5vw,57px);line-height:1.14;font-weight:700;margin:4px 0 6px}.mint{color:var(--mint)}.orange{color:var(--orange)}
-.finding{border-left:3px solid var(--mint);padding:10px 14px;background:#203830;margin:0 0 17px;line-height:1.5}
-.analysis{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-bottom:17px}
-.head{display:flex;gap:10px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:12px 0 5px}.swatch{display:inline-block;width:15px;vertical-align:middle;border-bottom:2px solid var(--orange);margin-right:6px}.swatch.alt{border-color:var(--mint);border-bottom-style:dashed}
-canvas{display:block;width:100%;height:240px}.chartnote{margin-top:5px}
-table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:600}td{font-size:13px}tbody tr:hover{background:#22323f}
-.priority-grid{display:grid;gap:11px}.priority{display:grid;grid-template-columns:50px 1fr;gap:9px;border-top:1px solid var(--line);padding-top:12px}.priority strong{color:var(--text)}.bars{display:grid;gap:5px}.bar{display:grid;grid-template-columns:3fr 2.3fr;gap:12px;align-items:center;font-size:13px}.track{background:#31414d;height:6px;border-radius:8px;overflow:hidden}.fill{height:100%;background:var(--orange)}.fill.alt{background:var(--mint)}
-.filter{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.filter select{max-width:100%}.trace{overflow:auto;max-height:370px}.trace th{background:var(--surface);position:sticky;top:0;white-space:nowrap}.badge{color:var(--mint)}.badge.late{color:var(--orange)}.trace-meta{margin-bottom:4px}.notes{margin-top:17px}.notes summary{cursor:pointer;font-weight:600}.notes p{margin-top:10px;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:13px}
-@media(max-width:800px){.analysis{grid-template-columns:1fr}.cards .panel{padding:12px;min-height:118px}.cards .figure{font-size:34px}}
-@media(max-width:510px){header,main,footer{padding-inline:14px}.cards,.controls{gap:6px}.controls label{font-size:11px}.controls select{padding-inline:5px;font-size:12px}.panel{padding:12px}.cards .figure{font-size:28px}.cards .sub{font-size:11px}.topline{font-size:12px}}
+:root{--ink:#20262c;--paper:#f6f4ef;--rule:#c7c9c6;--blue:#194f80;--amber:#b5491a;--muted:#47515a;--white:#fffefa}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 Arial,Helvetica,sans-serif}main,header,footer{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,52px)}header{padding-top:23px}a{color:var(--blue);text-underline-offset:3px}h1,h2,p{margin:0}h1{font:600 clamp(35px,5vw,61px)/1.06 Georgia,serif;letter-spacing:-.04em;margin:.4em 0 .22em}h2{font:600 clamp(22px,3vw,28px)/1.2 Georgia,serif;letter-spacing:-.025em}.topline{border-bottom:2px solid var(--ink);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4em 1em;padding-bottom:8px;font-size:13px}.topline nav,footer{display:flex;gap:18px;flex-wrap:wrap}.intro{max-width:50em;color:var(--muted);margin-bottom:20px}
+main{padding-block:5px 26px}.controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end;padding-block:12px;border-block:1px solid var(--rule)}.controls label{display:grid;gap:3px;font-size:13px;font-weight:bold}select,button{font:inherit;color:var(--ink);background:var(--white);padding:7px 9px;border:1px solid #8d9599;border-radius:2px}button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.scenario-note,.small,.sub,.legend{font-size:13px;color:var(--muted)}.scenario-note{margin-top:8px}.cards{display:flex;flex-wrap:wrap;gap:18px 35px;padding:13px 0}.cards .panel{padding:0}.label{font-weight:600;font-size:13px}.figure{font:600 clamp(22px,3vw,35px)/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}.mint{color:var(--blue)}.finding{font-size:16px;margin:4px 0 9px}.two-tickets{padding:12px 16px;border-left:3px solid var(--amber);background:#f0eae0;font-size:15px;margin:0 0 18px}.two-tickets strong{font-weight:700}
+.analysis{display:grid;grid-template-columns:1.05fr 1fr;gap:26px;margin-bottom:22px}.panel{min-width:0}.analysis .panel{border-top:1px solid var(--ink);padding:13px 0}.head,.legend,.filter{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}.head{justify-content:space-between;margin-bottom:9px}.legend{margin:8px 0}.swatch{display:inline-block;width:20px;margin-right:5px;vertical-align:middle;border-bottom:2px solid var(--amber)}.swatch.alt{border-color:var(--blue);border-bottom-style:dashed}canvas{display:block;width:100%;height:202px}.chartnote{margin:4px 0}.priority{display:grid;grid-template-columns:43px 1fr;gap:7px;border-bottom:1px solid var(--rule);padding:6px 0}.bars{display:grid;gap:3px}.bar{display:grid;grid-template-columns:minmax(32px,1fr) minmax(98px,.9fr);gap:9px;align-items:center;font-size:13px}.track{background:#dddeda;height:6px}.fill{height:100%;background:var(--amber)}.fill.alt{background:var(--blue)}.filter{gap:6px}.filter select,.filter button{font-size:13px}.trace{overflow:auto;max-height:370px;background:var(--white);border-block:1px solid var(--rule)}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}th,td{padding:7px 8px;border-bottom:1px solid #ddd;white-space:nowrap;font-size:13px}.trace th{position:sticky;top:0;color:#fff;background:#24323a}.trace-meta{margin:5px 0}.badge{color:var(--blue)}.badge.late{color:#96360e;font-weight:700}.notes{border-top:1px solid var(--rule);padding-top:12px;margin-top:17px}.notes summary{cursor:pointer;font-weight:600}.notes p{max-width:82ch;color:var(--muted);margin-top:6px}footer{border-top:1px solid var(--rule);padding-block:14px 26px;font-size:13px}
+@media(max-width:730px){.analysis{grid-template-columns:1fr;gap:9px}.cards{gap:14px}.controls{gap:10px}.filter{width:100%}}@media(max-width:480px){.controls label{flex:1 1 auto}.figure{font-size:24px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cards .panel:last-child{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.sub{font-size:12px}.topline{font-size:12px}header{padding-top:13px}}
 </style>
 <header>
-  <div class="topline"><span>Jin Tae Kim · IT Operations Portfolio</span><a href="https://github.com/jintkim12/service-desk-queue-recovery-simulator">Source and work sample</a></div>
-  <h1>Service Desk<br>Capacity Lab</h1>
-  <p>Replay a synthetic shift. Change staffing, move the same demand into a burst, or stretch handling time. Compare two routing policies and trace every missed response target.</p>
+  <div class="topline"><span>Jin Tae Kim / Service desk operations</span><nav><a href="Queue-Policy-Comparison.pdf">Shift handoff PDF</a><a href="https://github.com/jintkim12/service-desk-queue-recovery-simulator">Source</a></nav></div>
+  <h1>Morning dispatch handoff</h1>
+  <p class="intro">23 of the shift’s 76 requests came in between 10:00 and 11:00 on the original ticket clock. See which requests each available analyst picked up, and who kept waiting.</p>
 </header>
 <main>
   <div class="controls">
@@ -44,6 +25,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
   <p class="scenario-note" id="scenario-note"></p>
   <section class="cards" aria-label="Results" id="cards"></section>
   <p class="finding" id="finding" aria-live="polite"></p>
+  <p class="two-tickets" id="handoff-ticket"></p>
   <div class="analysis">
     <section class="panel" aria-labelledby="queue-title">
       <h2 id="queue-title">Tickets waiting</h2>
@@ -58,7 +40,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
   </div>
   <section class="panel" aria-labelledby="trace-title">
     <div class="head">
-      <h2 id="trace-title">Ticket evidence</h2>
+      <h2 id="trace-title">Dispatch log</h2>
       <div class="filter">
         <select id="policy" aria-label="Policy"><option value="1">Earliest deadline</option><option value="0">Arrival order</option></select>
         <select id="priority" aria-label="Priority"><option value="all">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select>
@@ -74,7 +56,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
     <p>The midday scenario compresses 10:00–13:00 arrivals into 10:00–11:00. The closing scenario compresses arrivals from 14:00 onward into the final hour. Handling adjustments round up to whole minutes. Policy outcomes are computed by the Python simulator and bundled into this page so it works from disk. The lab evaluates this workload and its variants. Actual service desks may need shifts, skills, interruptions, and arrival-history calibration.</p>
   </details>
 </main>
-<footer>Designed by Jin Tae Kim · <a href="https://github.com/jintkim12">View the portfolio</a></footer>
+<footer>Synthetic service day · <a href="https://github.com/jintkim12">View the portfolio</a></footer>
 <script id="data" type="application/json">__SCENARIO_DATA__</script>
 <script>
 "use strict";
@@ -106,6 +88,14 @@ function renderSummary() {
   const routineChange = routine === 0 ? "keeps the P3 90th-percentile wait at " + b.priority.P3.p90 + " minutes" :
     "moves the P3 90th-percentile wait from " + a.priority.P3.p90 + " to " + b.priority.P3.p90 + " minutes";
   byId("finding").textContent = "Earliest deadline " + targetChange + " and " + routineChange + ".";
+  const prior = new Map(a.rows.map(row => [row[0], row]));
+  const moved = b.rows.filter(row => row[1] === "P3" && prior.get(row[0])[8] && !row[8]);
+  const watched = moved.length ? moved : b.rows.filter(row => row[1] === "P3");
+  const ticket = watched.reduce((worst, row) => !worst || row[7] > worst[7] ? row : worst, null);
+  byId("handoff-ticket").textContent = ticket ?
+    "Routine queue watch — " + ticket[0] + " (" + ticket[2] + "), opened at " + time(ticket[3]) +
+    ". Waited " + prior.get(ticket[0])[7] + " minutes in arrival order and " + ticket[7] +
+    " by earliest deadline. Its response target was 120 minutes." : "";
   byId("priorities").innerHTML = Object.entries(priorities).map(([key,target]) => {
     const bars = [a,b].map((run,i) => {
       const p = run.priority[key], percent = p.total ? 100 * p.met / p.total : 0;
@@ -116,7 +106,7 @@ function renderSummary() {
     return '<div class="priority"><div><strong>' + key + '</strong><br><span class="small">' +
       target + 'm</span></div><div class="bars">' + bars + "</div></div>";
   }).join("");
-  byId("queue-summary").textContent = "Peak waiting: " + a.peak + " in arrival order and " + b.peak + " by earliest deadline. The dotted vertical line marks close.";
+  byId("queue-summary").textContent = "Peak queue: " + a.peak + " in arrival order and " + b.peak + " by earliest deadline. The dotted vertical line marks close.";
   draw();
 }
 
@@ -132,20 +122,20 @@ function draw() {
   const max = Math.max(4,Math.ceil(Math.max(...runs.map(r => r.peak)) / 4) * 4);
   const x = min => 40 + min / limit * (width - 56), y = n => height - 34 - n / max * (height - 54);
   ctx.font = "11px system-ui";
-  ctx.fillStyle = "#b5c4cd";
+  ctx.fillStyle = "#47515a";
   for (let i = 0; i <= 4; i++) {
     const value = i * max / 4;
-    ctx.strokeStyle = "#344555";
+    ctx.strokeStyle = "#c7c9c6";
     ctx.beginPath(); ctx.moveTo(x(0),y(value)); ctx.lineTo(x(limit),y(value)); ctx.stroke();
     ctx.fillText(String(value),6,y(value)+4);
   }
   ctx.textAlign = "center";
   const step = limit > 1080 ? 540 : (width < 430 ? 270 : 180);
-  for (let t = 0; t < limit - 10; t += step) ctx.fillText(time(t),x(t),height-12);
+  for (let t = 0; t < limit - 10; t += step) ctx.fillText(t === 540 ? "17:00" : time(t),x(t),height-12);
   ctx.strokeStyle = "#9aa8b3"; ctx.setLineDash([2,4]);
   ctx.beginPath(); ctx.moveTo(x(540),y(0)); ctx.lineTo(x(540),y(max)); ctx.stroke();
   runs.forEach((run,i) => {
-    ctx.strokeStyle = i ? "#8ef3c5" : "#ffc074";
+    ctx.strokeStyle = i ? "#194f80" : "#b5491a";
     ctx.setLineDash(i ? [6,4] : []);
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x(0),y(0));
